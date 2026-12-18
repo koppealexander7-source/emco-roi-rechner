@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EMCO ROI- & Stückkostenrechner</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <div class="brand-title">ROI- & Stückkostenrechner</div>
+        <div class="brand-sub" id="szenarioTitel">–</div>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Funktionen">
+      <button type="button" class="btn" id="btnSpeichern" title="Szenario speichern">Speichern</button>
+      <button type="button" class="btn" id="btnSzenarien">Szenarien</button>
+      <button type="button" class="btn" id="btnVergleich">Vergleich</button>
+      <button type="button" class="btn" id="btnPraes">Präsentation</button>
+      <button type="button" class="btn btn-primary" id="btnPdf">PDF</button>
+      <button type="button" class="btn btn-icon" id="btnEinst" title="Einstellungen" aria-label="Einstellungen">⚙</button>
+    </nav>
+  </header>
+
+  <!-- ===================== Rechner ===================== -->
+  <main id="viewRechner" class="layout">
+    <section class="inputs" aria-label="Eingaben">
+      <div class="card kunde-card">
+        <label class="field"><span>Kunde</span><input type="text" data-p="meta.kunde" autocomplete="organization"></label>
+      </div>
+      <div id="formNeu"></div>
+    </section>
+
+    <section class="results" aria-label="Ergebnisse">
+      <div class="praes-head">
+        <div class="praes-kunde" id="praesKunde"></div>
+        <div class="praes-teil" id="praesTeil"></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div id="hinweise" class="hinweise"></div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <h2 id="chartTitel">Kumulierte Kosten</h2>
+          <div class="seg" role="group" aria-label="Diagrammart">
+            <button type="button" data-chart="kosten" aria-pressed="true">Kosten</button>
+            <button type="button" data-chart="cashflow" aria-pressed="false">Cashflow</button>
+          </div>
+        </div>
+        <div id="chart" class="chart"></div>
+      </div>
+
+      <div class="card nebenkpis" id="nebenKpis"></div>
+      <div class="card leasing-card" id="leasingBox" hidden></div>
+
+      <details class="card details" id="detailBox">
+        <summary>Details: Stundensatz-Aufbau und Teilekosten</summary>
+        <div id="detailTabellen"></div>
+      </details>
+    </section>
+  </main>
+
+  <!-- ===================== Vergleich ===================== -->
+  <main id="viewVergleich" class="vergleich" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>Zwei Szenarien vergleichen</h2>
+        <button type="button" class="btn" id="btnVergleichZu">Zurück zum Rechner</button>
+      </div>
+      <div class="vergleich-wahl">
+        <label class="field"><span>Szenario A</span><select id="vglA"></select></label>
+        <label class="field"><span>Szenario B</span><select id="vglB"></select></label>
+      </div>
+      <div id="vglTabelle"></div>
+    </div>
+    <div class="card chart-card">
+      <div class="card-head"><h2>Kumulierter Cashflow</h2></div>
+      <div id="vglChart" class="chart"></div>
+    </div>
+  </main>
+
+  <!-- Mobile: Kennzahlen bleiben beim Eingeben sichtbar -->
+  <div class="mobilbar" id="mobilbar" aria-live="polite"></div>
+
+  <button type="button" class="praes-exit" id="btnPraesEnde">Präsentation beenden</button>
+
+  <!-- ===================== Dialoge ===================== -->
+  <dialog id="dlgSzenarien">
+    <form method="dialog" class="dlg">
+      <div class="card-head">
+        <h2>Szenarien</h2>
+        <button class="btn btn-icon" value="x" aria-label="Schließen">✕</button>
+      </div>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="btnNeu">Neues Szenario</button>
+        <button type="button" class="btn" id="btnDuplizieren">Aktuelles duplizieren</button>
+      </div>
+      <ul id="szenarioListe" class="liste"></ul>
+      <p class="klein">Gespeichert lokal in diesem Browser. Nicht geteilt, nicht synchronisiert.</p>
+    </form>
+  </dialog>
+
+  <dialog id="dlgEinst">
+    <form method="dialog" class="dlg">
+      <div class="card-head">
+        <h2>Einstellungen fürs Kundenblatt</h2>
+        <button class="btn btn-icon" value="x" aria-label="Schließen">✕</button>
+      </div>
+      <label class="field"><span>Mein Name</span><input type="text" id="profName" autocomplete="name"></label>
+      <label class="field"><span>Funktion / Kontakt</span><input type="text" id="profKontakt" placeholder="z. B. Vertrieb, Tel. …"></label>
+      <div class="field">
+        <span>Firmenlogo</span>
+        <div class="logo-zeile">
+          <img id="profLogoVorschau" alt="" hidden>
+          <input type="file" id="profLogo" accept="image/*">
+          <button type="button" class="btn" id="profLogoWeg">Logo entfernen</button>
+        </div>
+      </div>
+      <div class="dlg-actions"><button class="btn btn-primary" value="ok">Fertig</button></div>
+    </form>
+  </dialog>
+
+  <!-- Wird nur beim Drucken/PDF sichtbar -->
+  <section id="kundenblatt" class="kundenblatt" aria-hidden="true"></section>
+
+  <script src="js/calc.js"></script>
+  <script src="js/defaults.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/chart.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

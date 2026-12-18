@@ -1,0 +1,10 @@
+{
+  "name": "emco-roi-rechner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ROI- und Stückkostenrechner für CNC-Werkzeugmaschinen (offline, ohne Backend)",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes http-server -c-1 -p 8080 ."
+  }
+}
